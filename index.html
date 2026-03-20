@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành Trình Chinh Phục Đa Thức Lớp 7 - Phép Trừ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700;900&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            color: #4a4a4a;
+            padding-bottom: 120px; 
+            overflow-x: hidden;
+            transition: background-color 0.5s ease;
+        }
+
+        /* Themes mới cho Phép Trừ */
+        body.theme-0 { background-color: #e6fffa; background-image: radial-gradient(#b2f5ea 2px, transparent 2px); background-size: 30px 30px; } /* Teal */
+        body.theme-1 { background-color: #faf5ff; background-image: radial-gradient(#e9d8fd 2px, transparent 2px); background-size: 30px 30px; } /* Purple */
+        body.theme-2 { background-color: #fff1f2; background-image: radial-gradient(#fecdd3 2px, transparent 2px); background-size: 30px 30px; } /* Rose */
+        
+        .math-font { font-family: 'Cambria Math', 'Courier New', Courier, monospace; letter-spacing: 1px; }
+        
+        .question-card {
+            background: #ffffff;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 4px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .theme-0 .question-card { border-color: #5eead4; }
+        .theme-1 .question-card { border-color: #d8b4fe; }
+        .theme-2 .question-card { border-color: #fda4af; }
+
+        .question-card.error { border-color: #fca5a5; background-color: #fef2f2; }
+
+        /* Ô nhập hệ số */
+        .coef-input {
+            text-align: center;
+            border: 2px dashed #cbd5e1;
+            border-radius: 10px;
+            padding: 8px 2px;
+            font-size: 1.25rem;
+            color: #334155;
+            font-weight: bold;
+            transition: all 0.2s;
+            background: transparent;
+        }
+        .theme-0 .coef-input:focus { border-color: #14b8a6; background: #fff; box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2); }
+        .theme-1 .coef-input:focus { border-color: #a855f7; background: #fff; box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2); }
+        .theme-2 .coef-input:focus { border-color: #f43f5e; background: #fff; box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2); }
+
+        .coef-input:disabled { background-color: #f1f5f9; color: #475569; border-style: solid; border-color: #e2e8f0; cursor: not-allowed; opacity: 1; }
+        
+        .coef-input.input-diff { border: 2px solid #94a3b8; background: #f8fafc; font-size: 1.35rem; }
+        .theme-0 .coef-input.input-diff { border-color: #2dd4bf; background: #f0fdfa; color: #0f766e; }
+        .theme-1 .coef-input.input-diff { border-color: #c084fc; background: #faf5ff; color: #7e22ce; }
+        .theme-2 .coef-input.input-diff { border-color: #fb7185; background: #fff1f2; color: #be123c; }
+
+        .btn-check {
+            color: white; border-radius: 16px;
+            transition: all 0.2s;
+        }
+        .theme-0 .btn-check { background: linear-gradient(135deg, #2dd4bf, #0f766e); box-shadow: 0 4px 15px rgba(15, 118, 110, 0.4); }
+        .theme-1 .btn-check { background: linear-gradient(135deg, #c084fc, #7e22ce); box-shadow: 0 4px 15px rgba(126, 34, 206, 0.4); }
+        .theme-2 .btn-check { background: linear-gradient(135deg, #fb7185, #be123c); box-shadow: 0 4px 15px rgba(190, 18, 60, 0.4); }
+        .btn-check:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .btn-check:active { transform: translateY(1px); }
+
+        /* Floating Actions Keyboard */
+        #virtual-keyboard {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            padding: 15px; display: flex; justify-content: center; gap: 12px;
+            z-index: 100; transform: translateY(100%); transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+        }
+        #virtual-keyboard.active { transform: translateY(0); }
+        
+        .key-btn {
+            background: #ffffff; border: 2px solid #e2e8f0; border-radius: 12px;
+            padding: 10px 24px; font-size: 1.5rem; font-weight: bold; color: #475569;
+            cursor: pointer; user-select: none; box-shadow: 0 4px 0 #e2e8f0; transition: all 0.1s;
+        }
+        .key-btn:active { transform: translateY(4px); box-shadow: 0 0 0 #e2e8f0; }
+
+        /* Animations */
+        .pop-in { animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 0, 0); }
+            20%, 80% { transform: translate3d(4px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+            40%, 60% { transform: translate3d(6px, 0, 0); }
+        }
+        
+        .pulse-score { animation: pulseScore 0.5s ease-out; }
+        @keyframes pulseScore { 0% { transform: scale(1); } 50% { transform: scale(1.3); color: #facc15; } 100% { transform: scale(1); } }
+
+        .cute-header { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 50; }
+        
+        .hint-badge { animation: bounceLight 2s infinite; }
+        @keyframes bounceLight { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+        .operator-minus { animation: pulseMinus 2s infinite; }
+        @keyframes pulseMinus { 0%, 100% { transform: scale(1); opacity: 0.6; color: #ef4444; } 50% { transform: scale(1.2); opacity: 1; color: #b91c1c; } }
+
+        /* Certificate Styles */
+        .certificate {
+            background: linear-gradient(135deg, #fff 0%, #fef3c7 100%);
+            border: 8px solid #f59e0b;
+            outline: 2px solid #b45309;
+            outline-offset: -12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .ribbon {
+            width: 80px; height: 80px; background: #ef4444; border-radius: 50%;
+            position: absolute; bottom: 20px; right: 20px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 2rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .ribbon::before, .ribbon::after {
+            content: ''; position: absolute; bottom: -20px; border-width: 15px; border-style: solid; z-index: -1;
+        }
+        .ribbon::before { left: 10px; border-color: #dc2626 transparent transparent #dc2626; }
+        .ribbon::after { right: 10px; border-color: #dc2626 #dc2626 transparent transparent; }
+    </style>
+</head>
+<body class="theme-0">
+
+    <!-- Header & Menu -->
+    <div class="cute-header py-3 px-4 shadow-sm border-b-2 border-white/50">
+        <div class="max-w-5xl mx-auto flex flex-wrap justify-between items-center gap-3">
+            <h1 class="text-xl md:text-2xl font-extrabold flex items-center text-slate-700">
+                <span class="text-3xl mr-2">⚔️</span> Phép Trừ Đa Thức
+            </h1>
+
+            <!-- Menu Map Tiến Độ -->
+            <div id="level-menu" class="flex gap-1 sm:gap-2 bg-white/80 p-1 rounded-xl shadow-sm border border-slate-100 items-center">
+                <!-- Sẽ được render bằng JS -->
+            </div>
+            
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div id="streak-container" class="hidden bg-red-100 border-2 border-red-300 text-red-600 font-bold px-2 sm:px-3 py-1.5 rounded-xl flex items-center gap-1 sm:gap-2 shadow-sm transition-all duration-300">
+                    <span class="text-lg sm:text-xl">🔥</span><span class="text-sm sm:text-base">x<span id="streak-count">0</span></span>
+                </div>
+                <!-- Bảng Điểm -->
+                <div class="bg-gradient-to-r from-yellow-400 to-yellow-500 text-white font-black px-3 sm:px-4 py-1.5 rounded-xl text-base sm:text-lg shadow-md border-2 border-yellow-200 flex items-center gap-2 transition-transform" id="score-box">
+                    <i class="fas fa-trophy text-yellow-100"></i>
+                    <span id="score-display">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Thanh Thời Gian -->
+        <div class="max-w-5xl mx-auto mt-2 h-2.5 bg-gray-200 rounded-full overflow-hidden shadow-inner">
+            <div id="timer-bar" class="h-full bg-teal-400 w-full" style="transition: width 1s linear, background-color 0.3s;"></div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-5xl mx-auto p-3 md:p-6 mt-2" id="worksheet-container">
+        <!-- JS Injects Khung Câu Hỏi Vào Đây -->
+    </div>
+
+    <!-- Modal Thông Báo Trả Lời Đúng -->
+    <div id="correct-modal" class="fixed inset-0 bg-slate-900 bg-opacity-80 backdrop-blur-sm z-50 hidden flex-col items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full text-center shadow-2xl pop-in">
+            <div class="text-6xl sm:text-7xl mb-4 animate-bounce">🌟</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-green-500 mb-2">Chính Xác!</h2>
+            <p id="correct-msg" class="text-gray-600 font-bold mb-6 text-base sm:text-lg">Tuyệt vời!</p>
+            <button onclick="nextQuestion()" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 sm:py-4 px-8 rounded-2xl shadow-lg transition-transform hover:scale-105 active:scale-95 text-lg sm:text-xl">
+                Câu tiếp theo 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Huy Hiệu (Chuyển Vòng) -->
+    <div id="badge-modal" class="fixed inset-0 bg-slate-900 bg-opacity-80 backdrop-blur-sm z-50 hidden flex-col items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full text-center shadow-2xl pop-in relative border-4 border-teal-400 mt-12">
+            <div class="absolute -top-16 left-1/2 transform -translate-x-1/2 text-[100px] drop-shadow-xl" id="badge-icon">🥉</div>
+            <h2 class="text-3xl font-black text-teal-600 mt-10 mb-2" id="badge-title">Hoàn Thành!</h2>
+            <p class="text-lg text-gray-600 font-bold mb-4" id="badge-desc"></p>
+            <div class="bg-teal-50 text-teal-700 p-4 rounded-xl font-bold text-xl mb-6 border border-teal-100">
+                Tổng Điểm Hiện Tại:<br><span id="current-total-score-badge" class="text-3xl text-teal-600">0</span> 🏆
+            </div>
+            <button onclick="startNextLevel()" id="badge-btn" class="w-full bg-gradient-to-r from-teal-500 to-emerald-500 hover:from-teal-600 hover:to-emerald-600 text-white font-bold py-4 px-8 rounded-2xl shadow-lg transition-transform hover:scale-105 active:scale-95 text-xl">
+                Chiến tiếp vòng sau! 🚀
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal Chứng Nhận Cuối Cùng -->
+    <div id="certificate-modal" class="fixed inset-0 bg-slate-900 bg-opacity-90 backdrop-blur-md z-50 hidden flex-col items-center justify-center p-4">
+        <div class="certificate rounded-xl p-8 max-w-2xl w-full text-center relative pop-in">
+            <h1 class="text-4xl sm:text-5xl font-black text-amber-600 mb-2 font-serif uppercase tracking-widest">Chứng Nhận</h1>
+            <h2 class="text-xl sm:text-2xl font-bold text-amber-800 mb-6">Chuyên Gia Trừ Đa Thức</h2>
+            
+            <p class="text-lg sm:text-xl text-slate-700 font-medium mb-4">Giấy chứng nhận này ghi nhận bạn đã xuất sắc vượt qua các cạm bẫy "đổi dấu" và hoàn thành 3 vòng thử thách phép trừ đa thức.</p>
+            
+            <div class="bg-white/80 p-6 rounded-2xl border-2 border-amber-200 inline-block w-full max-w-md mx-auto mb-8 shadow-inner">
+                <div class="text-slate-500 font-bold mb-1 uppercase tracking-wider">Tổng Điểm Cuối Cùng</div>
+                <div class="text-6xl font-black text-red-500" id="final-certificate-score">0</div>
+            </div>
+            
+            <div class="ribbon">🥇</div>
+            
+            <button onclick="resetGame()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform hover:scale-105 active:scale-95 text-xl border-b-4 border-amber-700">
+                Chơi Lại Từ Đầu 🔄
+            </button>
+        </div>
+        
+        <div class="absolute inset-0 pointer-events-none overflow-hidden flex justify-around">
+            <div class="text-4xl animate-[bounce_3s_ease-in-out_infinite]">✨</div>
+            <div class="text-5xl animate-[bounce_2s_ease-in-out_infinite_0.5s]">🎉</div>
+            <div class="text-3xl animate-[bounce_4s_ease-in-out_infinite_1s]">⭐</div>
+            <div class="text-6xl animate-[bounce_2.5s_ease-in-out_infinite_0.2s]">🎊</div>
+            <div class="text-4xl animate-[bounce_3.5s_ease-in-out_infinite_0.8s]">🎈</div>
+        </div>
+    </div>
+
+    <!-- Bàn Phím Ảo -->
+    <div id="virtual-keyboard">
+        <button type="button" class="key-btn text-green-600 border-green-200" onclick="insertText('+')">➕ Cộng (+)</button>
+        <button type="button" class="key-btn text-red-500 border-red-200" onclick="insertText('-')">➖ Trừ (-)</button>
+        <button type="button" class="key-btn text-slate-500" onclick="backspace()"><i class="fas fa-backspace"></i> Xóa</button>
+    </div>
+
+    <script>
+        // --- DATA BÀI HỌC PHÉP TRỪ (Đã tính sẵn đáp án P1 - P2) ---
+        const worksheetData = [
+            {
+                sectionId: "part1", sectionTitle: "Vòng 1: Khởi động 🌱", sectionDesc: "Bậc 2. Cẩn thận khi trừ nhé!",
+                badge: { icon: "🥉", name: "Tân Binh Đổi Dấu" },
+                items: [
+                    { id: "1a", label: "Dạng Cơ bản", p1: { name: "A(x)", raw: "4x² + 5x + 3" }, p2: { name: "B(x)", raw: "2x² + 2x + 1" }, correct: {x2:2, x1:3, x0:2} },
+                    { id: "1b", label: "Có hệ số âm", p1: { name: "M(x)", raw: "5x² - 3x + 4" }, p2: { name: "N(x)", raw: "2x² - 5x + 6" }, correct: {x2:3, x1:2, x0:-2} },
+                    { id: "1c", label: "Kết quả triệt tiêu", p1: { name: "P(x)", raw: "3x² + 2x - 5" }, p2: { name: "Q(x)", raw: "3x² - 4x - 5" }, correct: {x2:0, x1:6, x0:0} },
+                    { id: "1d", label: "Xáo trộn vị trí", p1: { name: "C(x)", raw: "4 - 2x + 5x²" }, p2: { name: "D(x)", raw: "3x + 2 - 2x²" }, correct: {x2:7, x1:-5, x0:2} },
+                    { id: "1e", label: "Khuyết bậc", p1: { name: "E(x)", raw: "x² - 4" }, p2: { name: "F(x)", raw: "-3x + x²" }, correct: {x2:0, x1:3, x0:-4} }
+                ]
+            },
+            {
+                sectionId: "part2", sectionTitle: "Vòng 2: Tăng tốc 🏗️", sectionDesc: "Bậc 3. Chú ý các cột khuyết số 0!",
+                badge: { icon: "🥈", name: "Cao Thủ Trừ Dọc" },
+                items: [
+                    { id: "2a", label: "Chuẩn Bậc 3", p1: { name: "P(x)", raw: "3x³ + 4x² - x + 5" }, p2: { name: "Q(x)", raw: "x³ + 2x² + 3x - 2" }, correct: {x3:2, x2:2, x1:-4, x0:7} },
+                    { id: "2b", label: "Khuyết bậc chéo", p1: { name: "M(x)", raw: "2x³ - 5x + 1" }, p2: { name: "N(x)", raw: "x³ - 3x² + 2" }, correct: {x3:1, x2:3, x1:-5, x0:-1} },
+                    { id: "2c", label: "Xáo trộn mạnh", p1: { name: "A(x)", raw: "-x² + 4x³ + 3" }, p2: { name: "B(x)", raw: "2x³ - x + 4" }, correct: {x3:2, x2:-1, x1:1, x0:-1} },
+                    { id: "2d", label: "Đa thức đối", p1: { name: "C(x)", raw: "x³ - 2x² + x" }, p2: { name: "D(x)", raw: "-x³ + 2x² - x" }, correct: {x3:2, x2:-4, x1:2, x0:0} },
+                    { id: "2e", label: "Triệt tiêu đầu", p1: { name: "E(x)", raw: "5x³ - 2x²" }, p2: { name: "F(x)", raw: "5x³ - 2x² + x - 1" }, correct: {x3:0, x2:0, x1:-1, x0:1} }
+                ]
+            },
+            {
+                sectionId: "part3", sectionTitle: "Vòng 3: Đỉnh Cao 🏁", sectionDesc: "Bậc 4. Dấu trừ phía trước làm đổi dấu toàn bộ!",
+                badge: { icon: "🏆", name: "Vua Phép Trừ" },
+                items: [
+                    { id: "3a", label: "Chuẩn Bậc 4", p1: { name: "A(x)", raw: "2x⁴ - x³ + 3x² - x + 4" }, p2: { name: "B(x)", raw: "x⁴ - 2x³ + x² + x - 1" }, correct: {x4:1, x3:1, x2:2, x1:-2, x0:5} },
+                    { id: "3b", label: "Khuyết nhiều bậc", p1: { name: "M(x)", raw: "x⁴ - 3x² + 2" }, p2: { name: "N(x)", raw: "-2x⁴ + x³ - x + 5" }, correct: {x4:3, x3:-1, x2:-3, x1:1, x0:-3} },
+                    { id: "3c", label: "Bẫy xáo trộn", p1: { name: "P(x)", raw: "-2x³ + 4x⁴ + x - 1" }, p2: { name: "Q(x)", raw: "x⁴ - 2x³ + x² - 1" }, correct: {x4:3, x3:0, x2:-1, x1:1, x0:0} },
+                    { id: "3d", label: "Bẫy bậc cao nhất", p1: { name: "C(x)", raw: "x² - x⁴ + 3x³" }, p2: { name: "D(x)", raw: "2x⁴ - x² - x³ + 5" }, correct: {x4:-3, x3:4, x2:2, x1:0, x0:-5} },
+                    { id: "3e", label: "Trùm Cuối (Boss)", p1: { name: "E(x)", raw: "-3x⁴ + 2x³ - x² + 4x" }, p2: { name: "F(x)", raw: "-3x⁴ + 2x³ - 2x² + 4x - 6" }, correct: {x4:0, x3:0, x2:1, x1:0, x0:6} }
+                ]
+            }
+        ];
+
+        // --- TRẠNG THÁI GAME ---
+        let currentPartIndex = 0;
+        let currentQIndex = 0;
+        let streak = 0;
+        let totalScore = 0;
+        let maxUnlockedLevel = 0;
+        let activeInputObj = null;
+        let timerInterval;
+        let timeLeft = 60;
+
+        // TÊN KEY MỚI ĐỂ KHÔNG BỊ TRÙNG VỚI GAME PHÉP CỘNG
+        const STORAGE_KEY = 'MathGame7_Sub_Progress';
+
+        // --- LƯU TRỮ VÀ TẢI TIẾN TRÌNH ---
+        function loadProgress() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    maxUnlockedLevel = data.maxUnlockedLevel || 0;
+                    totalScore = data.totalScore || 0;
+                    currentPartIndex = data.currentPartIndex || 0;
+                    currentQIndex = data.currentQIndex || 0;
+                    if(currentPartIndex > 2) currentPartIndex = 2; 
+                }
+            } catch(e) { console.error("Could not load progress", e); }
+        }
+
+        function saveProgress() {
+            const data = { maxUnlockedLevel, totalScore, currentPartIndex, currentQIndex };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            updateHeaderUI();
+        }
+
+        function resetGame() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        // --- CẬP NHẬT GIAO DIỆN HEADER ---
+        function updateHeaderUI() {
+            document.getElementById('score-display').innerText = totalScore;
+            const menuContainer = document.getElementById('level-menu');
+            let menuHTML = '';
+            
+            for (let i = 0; i < worksheetData.length; i++) {
+                const isUnlocked = i <= maxUnlockedLevel;
+                const isCurrent = i === currentPartIndex;
+                
+                if (isCurrent) {
+                    let colorClass = i === 0 ? 'bg-teal-500' : (i === 1 ? 'bg-purple-500' : 'bg-rose-500');
+                    menuHTML += `<button class="text-xs sm:text-sm font-bold px-3 py-1 rounded-lg text-white shadow-md ${colorClass} transition-all">Vòng ${i+1}</button>`;
+                } else if (isUnlocked) {
+                    menuHTML += `<button onclick="jumpToPart(${i})" class="text-xs sm:text-sm font-bold px-3 py-1 rounded-lg text-slate-600 hover:bg-slate-100 border border-transparent transition-all">Vòng ${i+1}</button>`;
+                } else {
+                    menuHTML += `<button class="text-xs sm:text-sm font-bold px-3 py-1 rounded-lg text-slate-400 bg-slate-50 cursor-not-allowed border border-slate-200" title="Khóa">
+                        <i class="fas fa-lock text-[10px] mr-1"></i> Vòng ${i+1}
+                    </button>`;
+                }
+                if (i < worksheetData.length - 1) {
+                    menuHTML += `<i class="fas fa-chevron-right text-[10px] text-slate-300 mx-1"></i>`;
+                }
+            }
+            menuContainer.innerHTML = menuHTML;
+        }
+
+        // --- HÀM PHÂN TÍCH ĐA THỨC ---
+        function parsePolynomial(str) {
+            let res = { x4: 0, x3: 0, x2: 0, x1: 0, x0: 0 };
+            str = str.replace(/\s+/g, '').toLowerCase().replace(/⁴/g, '^4').replace(/³/g, '^3').replace(/²/g, '^2').replace(/\^1\b/g, ''); 
+            if (!str.startsWith('+') && !str.startsWith('-')) str = '+' + str;
+            str = str.replace(/\+\-/g, '-').replace(/\-\+/g, '-').replace(/\-\-/g, '+').replace(/\+\+/g, '+');
+
+            let terms = str.match(/[+-][^+-]+/g) || [];
+            for (let term of terms) {
+                let sign = term[0] === '-' ? -1 : 1;
+                term = term.substring(1); 
+                let coef = 1, exp = 0;
+                
+                if (term.includes('x')) {
+                    let parts = term.split('x');
+                    coef = parts[0] === '' ? 1 : parseFloat(parts[0]);
+                    let eStr = parts[1] || '';
+                    if (eStr === '') exp = 1;
+                    else if (eStr.startsWith('^')) exp = parseInt(eStr.substring(1));
+                    else exp = parseInt(eStr);
+                } else {
+                    coef = parseFloat(term); exp = 0;
+                }
+                coef *= sign;
+                if (exp === 4) res.x4 += coef; else if (exp === 3) res.x3 += coef;
+                else if (exp === 2) res.x2 += coef; else if (exp === 1) res.x1 += coef;
+                else if (exp === 0) res.x0 += coef;
+            }
+            return res;
+        }
+
+        // --- QUẢN LÝ THỜI GIAN ---
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 60;
+            const bar = document.getElementById('timer-bar');
+            bar.style.width = '100%';
+            bar.className = `h-full w-full ${currentPartIndex === 0 ? 'bg-teal-400' : (currentPartIndex === 1 ? 'bg-purple-400' : 'bg-rose-400')}`;
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                let pct = (timeLeft / 60) * 100;
+                bar.style.width = `${pct}%`;
+
+                if (timeLeft <= 15) { bar.className = 'h-full bg-red-500 w-full animate-pulse'; } 
+                else if (timeLeft <= 30) { bar.className = 'h-full bg-yellow-400 w-full'; }
+
+                if (timeLeft <= 0) { clearInterval(timerInterval); timeLeft = 0; }
+            }, 1000);
+        }
+
+        // --- HIỂN THỊ CÂU HỎI ---
+        function renderQuestion() {
+            updateHeaderUI();
+            saveProgress();
+
+            document.body.className = `theme-${currentPartIndex}`;
+            const container = document.getElementById('worksheet-container');
+            const section = worksheetData[currentPartIndex];
+            const qData = section.items[currentQIndex];
+
+            const degrees = currentPartIndex === 0 ? ['x2', 'x1', 'x0'] :
+                            currentPartIndex === 1 ? ['x3', 'x2', 'x1', 'x0'] :
+                                                     ['x4', 'x3', 'x2', 'x1', 'x0'];
+            const varHtmlMap = { 'x4': 'x⁴', 'x3': 'x³', 'x2': 'x²', 'x1': 'x', 'x0': '' };
+
+            const isPrefilled = (currentPartIndex === 0 && currentQIndex < 2);
+            const p1Target = parsePolynomial(qData.p1.raw);
+            const p2Target = parsePolynomial(qData.p2.raw);
+
+            const buildRow = (prefix, label, isDiff = false) => {
+                let rowHTML = `<div class="flex items-center justify-end w-full gap-1 sm:gap-2">`;
+                rowHTML += `<div class="text-right pr-2 sm:pr-4 font-bold ${isDiff ? 'text-inherit opacity-80' : 'text-slate-500'} w-14 sm:w-24 break-words text-sm sm:text-base">${label}</div>`;
+
+                let targetData = prefix === 'p1' ? p1Target : (prefix === 'p2' ? p2Target : qData.correct);
+                let firstNonZeroIdx = degrees.findIndex(deg => targetData[deg] !== 0);
+
+                degrees.forEach((deg, i) => {
+                    const nextDeg = degrees[i+1];
+                    let nextId = nextDeg ? `${prefix}-${nextDeg}` : (prefix === 'p1' ? `p2-${degrees[0]}` : (prefix === 'p2' ? `diff-${degrees[0]}` : `btn-check`));
+                    
+                    let val = '', disabled = '';
+                    if (isPrefilled && (prefix === 'p1' || prefix === 'p2')) {
+                        let num = prefix === 'p1' ? (p1Target[deg] || 0) : (p2Target[deg] || 0);
+                        if (num !== 0) {
+                            let sign = (num > 0 && i > firstNonZeroIdx) ? '+' : (num < 0 ? '-' : '');
+                            let absNum = Math.abs(num);
+                            if (deg !== 'x0' && absNum === 1) { val = sign || (num > 0 ? '1' : '-'); } 
+                            else { val = sign + absNum; }
+                        }
+                        disabled = 'disabled';
+                    }
+
+                    rowHTML += `
+                        <div class="flex items-center justify-center gap-0 sm:gap-1">
+                            <input type="text" inputmode="text" id="${prefix}-${deg}" data-next="${nextId}" value="${val}" ${disabled}
+                                   class="coef-input ${isDiff ? 'input-diff' : ''} w-10 sm:w-16 min-w-[40px] px-1" autocomplete="off" placeholder="...">
+                            <span class="font-bold opacity-80 text-base sm:text-xl w-3 sm:w-6 text-left">${varHtmlMap[deg]}</span>
+                        </div>
+                    `;
+                });
+                return rowHTML + `</div>`;
+            };
+
+            const headerColor = currentPartIndex === 0 ? 'text-teal-600' : currentPartIndex === 1 ? 'text-purple-600' : 'text-rose-600';
+            const badgeBg = currentPartIndex === 0 ? 'bg-teal-100 text-teal-700' : currentPartIndex === 1 ? 'bg-purple-100 text-purple-700' : 'bg-rose-100 text-rose-700';
+
+            container.innerHTML = `
+                <div class="text-center mb-6 pop-in">
+                    <h2 class="text-2xl sm:text-3xl font-black ${headerColor} mb-2">${section.sectionTitle}</h2>
+                    <p class="text-sm sm:text-lg font-semibold ${badgeBg} inline-block px-4 py-1 rounded-full border border-white/50">${section.sectionDesc}</p>
+                    <div class="mt-3 hint-badge inline-block bg-red-50 text-red-700 border border-red-200 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold shadow-sm">
+                        🚨 Cẩn thận: Nhớ <b>ĐỔI DẤU</b> các hạng tử của đa thức bị trừ ở dòng dưới nhé! (Trừ dọc = Cộng số đối)
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-end mb-3 px-2 font-bold text-base sm:text-lg pop-in">
+                    <span class="text-slate-500">Câu ${currentQIndex + 1} / ${section.items.length}</span>
+                    <span class="${badgeBg} text-xs sm:text-sm px-3 py-1 rounded-lg border border-white/50">${isPrefilled ? 'Dóng cột mẫu' : 'Tự dóng cột'}</span>
+                </div>
+
+                <div class="question-card p-4 sm:p-6 lg:p-8 pop-in" id="q-card">
+                    <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+                        
+                        <div class="w-full lg:w-[35%]">
+                            <span class="inline-block ${badgeBg} px-3 py-1 rounded-full text-xs sm:text-sm font-bold uppercase tracking-wider mb-3 border border-white/50">✨ ${qData.label}</span>
+                            <div class="text-base sm:text-lg text-slate-700 font-medium mb-2">Cho hai đa thức:</div>
+                            <div class="math-font text-lg sm:text-xl leading-relaxed bg-slate-50/50 p-4 rounded-2xl border-2 border-slate-100 shadow-inner">
+                                <span class="font-bold opacity-80 text-blue-600">${qData.p1.name}</span> = ${qData.p1.raw}<br>
+                                <span class="font-bold mt-2 inline-block opacity-80 text-red-600">${qData.p2.name}</span> = ${qData.p2.raw}
+                            </div>
+                            <div class="mt-4 text-center text-lg font-bold text-slate-600 bg-slate-100 py-2 rounded-xl border border-slate-200 shadow-sm">
+                                Yêu cầu tính: <span class="text-blue-600">${qData.p1.name.split('(')[0]}</span> <span class="text-red-500 operator-minus mx-1">-</span> <span class="text-red-600">${qData.p2.name.split('(')[0]}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full lg:w-[65%] bg-white/60 border-2 border-slate-100 rounded-2xl p-3 sm:p-6 shadow-inner relative overflow-hidden">
+                            <div class="absolute -top-3 left-6 bg-white px-3 text-xs sm:text-sm font-bold opacity-70 rounded-full border border-slate-200 z-10">Khu vực dóng cột & trừ dọc</div>
+                            
+                            <div class="mt-4 w-full overflow-x-auto pb-4">
+                                <div class="relative inline-block min-w-[max-content] mx-auto pl-8 sm:pl-16 pr-2 sm:pr-4 pt-2">
+                                    <!-- Dấu Trừ To Đùng -->
+                                    <div class="absolute left-0 top-[40px] sm:top-[44px] font-black text-4xl sm:text-5xl operator-minus">-</div>
+
+                                    <div class="flex flex-col gap-3 sm:gap-4 text-center items-end math-font">
+                                        ${buildRow('p1', qData.p1.name + ' =')}
+                                        ${buildRow('p2', qData.p2.name + ' =')}
+                                        <div class="w-full border-b-4 border-slate-300 rounded-full mt-1 mb-1 relative">
+                                        </div>
+                                        ${buildRow('diff', 'Hiệu =', true)}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 max-w-sm mx-auto">
+                                <button id="btn-check" onclick="checkAnswer()" class="w-full btn-check font-bold py-3 px-8 text-base sm:text-lg">
+                                    Kiểm tra Phép Trừ 🎯
+                                </button>
+                                <div id="feedback" class="mt-4 text-sm sm:text-base p-3 sm:p-4 rounded-xl hidden border-2 transition-all"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.querySelectorAll('.coef-input').forEach(input => {
+                input.addEventListener('focus', function() {
+                    activeInputObj = this;
+                    document.getElementById('virtual-keyboard').classList.add('active');
+                });
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const nextEl = document.getElementById(this.getAttribute('data-next'));
+                        if (nextEl) { if(nextEl.tagName === 'BUTTON') nextEl.click(); else nextEl.focus(); }
+                    }
+                });
+            });
+
+            startTimer();
+        }
+
+        const getVal = (prefix, deg) => {
+            let val = document.getElementById(`${prefix}-${deg}`).value.trim().toLowerCase();
+            if (val === '') return 0; 
+            if (deg !== 'x0') {
+                if (val === '+') return 1;
+                if (val === '-') return -1;
+            } else {
+                if (val === '+' || val === '-') return NaN; 
+            }
+            let num = parseFloat(val);
+            if (val.includes('x')) return NaN; 
+            return num;
+        };
+
+        function checkAnswer() {
+            const section = worksheetData[currentPartIndex];
+            const qData = section.items[currentQIndex];
+            const feedbackEl = document.getElementById(`feedback`);
+            const cardEl = document.getElementById(`q-card`);
+
+            const degrees = currentPartIndex === 0 ? ['x2', 'x1', 'x0'] : currentPartIndex === 1 ? ['x3', 'x2', 'x1', 'x0'] : ['x4', 'x3', 'x2', 'x1', 'x0'];
+            const degreeNames = {'x4': 'x⁴', 'x3': 'x³', 'x2': 'x²', 'x1': 'x', 'x0': 'số tự do'};
+            const isPrefilled = (currentPartIndex === 0 && currentQIndex < 2);
+
+            const p1Target = parsePolynomial(qData.p1.raw);
+            const p2Target = parsePolynomial(qData.p2.raw);
+            const diffTarget = qData.correct;
+
+            feedbackEl.className = "mt-4 text-sm sm:text-base p-3 sm:p-4 rounded-xl border-2 block";
+            cardEl.classList.remove('correct', 'error', 'shake');
+
+            const showError = (msg) => {
+                feedbackEl.classList.add('bg-red-50', 'border-red-300', 'text-red-800');
+                feedbackEl.innerHTML = `💡 <b>Khoan đã:</b> ${msg}`;
+                void cardEl.offsetWidth; 
+                cardEl.classList.add('shake', 'error');
+                streak = 0; 
+                document.getElementById('streak-container').classList.add('hidden');
+            };
+
+            let hasNaN = false;
+            let constantFormatError = false;
+            
+            for(let prefix of ['p1', 'p2', 'diff']) {
+                if (isPrefilled && prefix !== 'diff') continue; 
+                for(let d of degrees) {
+                    let rawVal = document.getElementById(`${prefix}-${d}`).value.trim();
+                    if (d === 'x0' && (rawVal === '+' || rawVal === '-')) { constantFormatError = true; } 
+                    else if (isNaN(getVal(prefix, d))) { hasNaN = true; }
+                }
+            }
+
+            if (constantFormatError) return showError("Ở cột <b>số tự do</b>, em phải ghi rõ con số ra nhé (ví dụ phải ghi <b>+1</b> hoặc <b>-1</b> thay vì chỉ ghi mỗi dấu)!");
+            if (hasNaN) return showError("Chỉ điền hệ số hoặc dấu + / - thôi nhé, chữ <b>x</b> đã có sẵn bên cạnh rồi!");
+
+            const validateSigns = (prefix, targetData, polyName) => {
+                let firstNonZeroIdx = degrees.findIndex(deg => targetData[deg] !== 0);
+                for (let i = 0; i < degrees.length; i++) {
+                    let d = degrees[i];
+                    let valRaw = document.getElementById(`${prefix}-${d}`).value.replace(/\s+/g, '');
+                    let numVal = getVal(prefix, d);
+                    
+                    if (numVal > 0 && i > firstNonZeroIdx && !valRaw.startsWith('+')) {
+                        return `Ở cột <b>${degreeNames[d]}</b> của ${polyName}, em quên ghi dấu <b>"+"</b> trước số dương rồi! Đa thức cần có dấu để nối các hạng tử nhé.`;
+                    }
+                }
+                return null;
+            }
+
+            if (!isPrefilled) {
+                let signErrP1 = validateSigns('p1', p1Target, qData.p1.name); if(signErrP1) return showError(signErrP1);
+                let signErrP2 = validateSigns('p2', p2Target, qData.p2.name); if(signErrP2) return showError(signErrP2);
+            }
+            let signErrDiff = validateSigns('diff', diffTarget, 'Hiệu'); if(signErrDiff) return showError(signErrDiff);
+
+            if (!isPrefilled) {
+                for(let d of degrees) { if(getVal('p1', d) !== (p1Target[d] || 0)) return showError(`Hệ số cột <b>${degreeNames[d]}</b> của đa thức ${qData.p1.name} chưa đúng. Nhớ sắp xếp đúng cột nha!`); }
+                for(let d of degrees) { if(getVal('p2', d) !== (p2Target[d] || 0)) return showError(`Hệ số cột <b>${degreeNames[d]}</b> của đa thức ${qData.p2.name} chưa đúng!`); }
+            }
+
+            // Kiểm tra kết quả phép trừ
+            let wrongDiffCols = [];
+            for(let d of degrees) { if(getVal('diff', d) !== (diffTarget[d] || 0)) wrongDiffCols.push(degreeNames[d]); }
+            if(wrongDiffCols.length > 0) {
+                return showError(`Sắp xếp đúng rồi, nhưng em <b>trừ dọc</b> bị nhầm ở cột <b>${wrongDiffCols.join(', ')}</b>. <br>👉 Hãy cẩn thận: Em phải đổi dấu hạng tử ở dòng dưới trước khi cộng nhé (Trừ là cộng với số đối)!`);
+            }
+
+            // --- ĐÚNG HOÀN TOÀN ---
+            clearInterval(timerInterval); 
+            cardEl.classList.add('correct');
+            feedbackEl.classList.add('hidden'); 
+            document.getElementById('virtual-keyboard').classList.remove('active'); 
+            
+            let baseScore = 250; // Phép trừ khó hơn nên thưởng cao hơn
+            let timeBonus = timeLeft > 0 ? timeLeft * 10 : 0;
+            let streakBonus = streak * 50; 
+            let earned = baseScore + timeBonus + streakBonus;
+            
+            totalScore += earned;
+            
+            const scoreBox = document.getElementById('score-box');
+            document.getElementById('score-display').innerText = totalScore;
+            scoreBox.classList.add('pulse-score');
+            setTimeout(() => scoreBox.classList.remove('pulse-score'), 500);
+
+            streak++;
+            if(streak >= 2) {
+                const sC = document.getElementById('streak-container');
+                sC.classList.remove('hidden'); 
+                document.getElementById('streak-count').innerText = streak;
+                sC.classList.add('scale-110'); setTimeout(() => sC.classList.remove('scale-110'), 200);
+            }
+
+            document.getElementById('correct-msg').innerHTML = `
+                Đổi dấu và trừ siêu chuẩn! <br>
+                <div class="mt-3 text-lg sm:text-xl font-bold text-yellow-600 bg-yellow-50 inline-block px-4 py-2 rounded-xl border border-yellow-200">
+                    +${earned} điểm 
+                    <span class="text-xs sm:text-sm text-yellow-500 block font-normal">(Thời gian: +${timeBonus} | Chuỗi: +${streakBonus})</span>
+                </div>`;
+            document.getElementById('correct-modal').classList.remove('hidden');
+            document.getElementById('correct-modal').classList.add('flex');
+            
+            saveProgress();
+        }
+
+        function nextQuestion() {
+            document.getElementById('correct-modal').classList.add('hidden');
+            document.getElementById('correct-modal').classList.remove('flex');
+            
+            currentQIndex++;
+            const section = worksheetData[currentPartIndex];
+
+            if (currentQIndex >= section.items.length) {
+                if (maxUnlockedLevel <= currentPartIndex && currentPartIndex < 2) {
+                    maxUnlockedLevel = currentPartIndex + 1;
+                }
+                saveProgress();
+
+                if (currentPartIndex === 2) {
+                    document.getElementById('final-certificate-score').innerText = totalScore;
+                    document.getElementById('certificate-modal').classList.remove('hidden');
+                    document.getElementById('certificate-modal').classList.add('flex');
+                } else {
+                    document.getElementById('badge-icon').innerText = section.badge.icon;
+                    document.getElementById('badge-title').innerText = section.badge.name;
+                    document.getElementById('badge-desc').innerText = `Hoàn thành xuất sắc ${section.sectionTitle.split(':')[0]}! Vòng tiếp theo đã được mở khóa.`;
+                    document.getElementById('current-total-score-badge').innerText = totalScore;
+                    
+                    document.getElementById('badge-modal').classList.remove('hidden');
+                    document.getElementById('badge-modal').classList.add('flex');
+                }
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function startNextLevel() {
+            document.getElementById('badge-modal').classList.add('hidden');
+            document.getElementById('badge-modal').classList.remove('flex');
+            currentPartIndex++; 
+            currentQIndex = 0; 
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function jumpToPart(index) {
+            if (index <= maxUnlockedLevel) {
+                currentPartIndex = index; 
+                currentQIndex = 0; 
+                streak = 0;
+                document.getElementById('streak-container').classList.add('hidden');
+                renderQuestion(); 
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // --- BÀN PHÍM ẢO ---
+        function insertText(text) {
+            if(!activeInputObj || activeInputObj.disabled) return;
+            const start = activeInputObj.selectionStart, end = activeInputObj.selectionEnd;
+            activeInputObj.value = activeInputObj.value.substring(0, start) + text + activeInputObj.value.substring(end);
+            activeInputObj.focus(); 
+            activeInputObj.setSelectionRange(start + text.length, start + text.length);
+        }
+        function backspace() {
+            if(!activeInputObj || activeInputObj.disabled) return;
+            const start = activeInputObj.selectionStart, end = activeInputObj.selectionEnd;
+            if (start === end && start > 0) {
+                activeInputObj.value = activeInputObj.value.substring(0, start - 1) + activeInputObj.value.substring(end);
+                activeInputObj.setSelectionRange(start - 1, start - 1);
+            } else if (start !== end) {
+                activeInputObj.value = activeInputObj.value.substring(0, start) + activeInputObj.value.substring(end);
+                activeInputObj.setSelectionRange(start, start);
+            }
+            activeInputObj.focus();
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.coef-input') && !e.target.closest('#virtual-keyboard') && !e.target.closest('button')) {
+                document.getElementById('virtual-keyboard').classList.remove('active');
+            }
+        });
+
+        // --- KHỞI ĐỘNG GAME ---
+        window.onload = function() {
+            loadProgress();
+            renderQuestion();
+        }
+    </script>
+</body>
+</html>
